@@ -1,0 +1,28 @@
+diff --git a/node_modules/@expo/cli/build/src/utils/npm.js b/node_modules/@expo/cli/build/src/utils/npm.js
+index 3b13756..81ead3e 100644
+--- a/node_modules/@expo/cli/build/src/utils/npm.js
++++ b/node_modules/@expo/cli/build/src/utils/npm.js
+@@ -184,12 +184,21 @@ async function extractNpmTarballAsync(stream, props) {
+     transformStream.on('data', (chunk)=>{
+         hash.update(chunk);
+     });
+-    await pipeline(stream, transformStream, (0, _tar().extract)({
++    // tar 8 extract() returns a promise and reads `input`. It is not a
++    // Node.js writable stream, so it cannot be a pipeline() destination.
++    // An empty file list means "every entry"; passing [] would extract nothing.
++    const extractOptions = {
++        input: transformStream,
+         cwd,
+         filter,
+         onentry: (0, _createFileTransform.createEntryResolver)(name),
+         strip: strip ?? 1
+-    }, fileList));
++    };
++    const extraction = fileList.length ? (0, _tar().extract)(extractOptions, fileList) : (0, _tar().extract)(extractOptions);
++    await Promise.all([
++        pipeline(stream, transformStream),
++        extraction
++    ]);
+     return hash.digest('hex');
+ }
+ 
