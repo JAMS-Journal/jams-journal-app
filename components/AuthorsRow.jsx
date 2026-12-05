@@ -1,10 +1,12 @@
-import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { FlatList, StyleSheet, Text, View, TouchableOpacity } from 'react-native'
 import React, { useState, useEffect } from 'react'
+import { useNavigation } from '@react-navigation/native'
+import { Ionicons } from '@expo/vector-icons'
 import Author from './Author';
 
 const AuthorsRow = () => {
-
-const [authorData, setAuthorData] = useState([]);
+  const navigation = useNavigation();
+  const [authorData, setAuthorData] = useState([]);
 
 const getAuthorData = async () => {
   try {
@@ -35,7 +37,6 @@ const getAuthorData = async () => {
     } else if (data && Array.isArray(data.data)) {
       authorsArray = data.data;
     } else {
-      console.warn('Author data is not in expected format:', data);
       setAuthorData([]);
       return;
     }
@@ -59,7 +60,17 @@ useEffect(() => {
 
   return (
     <View style={styles.container}>
-    <Text style={styles.sectionTitle}>Featured Authors</Text>
+    <View style={styles.titleRow}>
+      <Text style={styles.sectionTitle}>Featured Authors</Text>
+      <TouchableOpacity
+        style={styles.seeAllButton}
+        onPress={() => navigation.navigate('Browse')}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.seeAllText}>See all</Text>
+        <Ionicons name="chevron-forward" size={18} color="#357db5" />
+      </TouchableOpacity>
+    </View>
     <FlatList
     data={authorData}
     keyExtractor={item => item.id}
@@ -83,10 +94,27 @@ const styles = StyleSheet.create({
         padding: 20,
         marginBottom: 20,
     },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 5,
+    },
     sectionTitle: {
       fontFamily: 'sans_semibold',
       fontSize: 22,
-      marginBottom: 5,
       color: '#357db5',
-    }
+    },
+    seeAllButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 4,
+      paddingHorizontal: 4,
+    },
+    seeAllText: {
+      fontFamily: 'sans_semibold',
+      fontSize: 14,
+      color: '#357db5',
+      marginRight: 2,
+    },
 })
